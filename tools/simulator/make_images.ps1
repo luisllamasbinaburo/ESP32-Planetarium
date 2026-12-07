@@ -6,8 +6,8 @@ cmake -S $PSScriptRoot -B $buildDir
 if ($LASTEXITCODE -ne 0) { throw 'CMake configuration failed' }
 cmake --build $buildDir --config Release
 if ($LASTEXITCODE -ne 0) { throw 'Simulator build failed' }
-$executable = Join-Path $buildDir 'Release/stars_sim.exe'
-if (!(Test-Path -LiteralPath $executable)) { $executable = Join-Path $buildDir 'stars_sim' }
+$executable = Join-Path $buildDir 'Release/planetarium_sim.exe'
+if (!(Test-Path -LiteralPath $executable)) { $executable = Join-Path $buildDir 'planetarium_sim' }
 & $executable $outputDir
 if ($LASTEXITCODE -ne 0) { throw 'Simulator execution failed' }
 if (Get-Command magick -ErrorAction SilentlyContinue) {

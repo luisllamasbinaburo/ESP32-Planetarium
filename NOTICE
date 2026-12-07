@@ -1,10 +1,10 @@
-ESP32-Stars
+ESP32-Planetarium
 Copyright (c) 2026 Luis Llamas
 
-Original code in Stars/ and the root documentation are licensed under Apache-2.0.
-Stars/CatalogData.h and tools/catalog/source contain data derived from d3-celestial,
+Original code in Planetarium/ and the root documentation are licensed under Apache-2.0.
+Planetarium/CatalogData.h and tools/catalog/source contain data derived from d3-celestial,
 Copyright (c) 2015 Olaf Frohn, under BSD-3-Clause. The full catalog license is in
-Stars/Catalog-LICENSE.txt and tools/catalog/LICENSE. See tools/catalog/README.md
+Planetarium/Catalog-LICENSE.txt and tools/catalog/LICENSE. See tools/catalog/README.md
 for the pinned revision and upstream scientific data credits.
 
 Desktop simulator support code derives from Luis Llamas's ESP32-BrickBreaker

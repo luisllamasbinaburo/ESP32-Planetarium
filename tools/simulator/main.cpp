@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Luis Llamas. SPDX-License-Identifier: AGPL-3.0-only
 #include "Arduino.h"
 #include "M5Unified.h"
-#include "../../Stars/Stars.ino"
+#include "../../Planetarium/Planetarium.ino"
 #include "Export.h"
 #include <filesystem>
 #include <stdexcept>

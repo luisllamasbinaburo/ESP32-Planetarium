@@ -27,7 +27,7 @@ From the repository root, with Python 3 and no third-party packages:
 python tools/catalog/generate.py
 ```
 
-The generator writes `Stars/CatalogData.h`. It converts positions to signed 16-bit
+The generator writes `Planetarium/CatalogData.h`. It converts positions to signed 16-bit
 unit vectors, keeps magnitudes in tenths, maps B-V indices to three display color
 families, deduplicates figure vertices, and reduces names to ASCII for the small font.
 The sky renderer selects its magnitude threshold at runtime.
@@ -37,4 +37,4 @@ stored alongside the generator so a future upstream change cannot silently alter
 an existing build.
 
 Catalog inputs and derived data retain the [BSD-3-Clause license](LICENSE), also
-copied to `Stars/Catalog-LICENSE.txt` for sketch distribution.
+copied to `Planetarium/Catalog-LICENSE.txt` for sketch distribution.

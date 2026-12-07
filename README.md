@@ -1,4 +1,4 @@
-# ESP32-Stars
+# ESP32-Planetarium
 
 An immersive, motion-controlled pocket planetarium for the M5StickC Plus.
 
@@ -114,18 +114,18 @@ The target frame interval is 33 ms; actual performance needs measuring on hardwa
 4. Install **M5Unified 0.3.1** and **M5GFX 0.3.1** in Library Manager. These are the
    versions used locally; older versions have not been checked.
 5. Select **Tools -> Board -> esp32 -> M5StickCPlus**, then choose the USB port.
-6. Open [`Stars/Stars.ino`](Stars/Stars.ino) and upload it.
+6. Open [`Planetarium/Planetarium.ino`](Planetarium/Planetarium.ino) and upload it.
 7. Hold the device comfortably, let startup calibration finish, then move it to explore.
 
 The Arduino CLI command, from the repository root, is:
 
 ```sh
-arduino-cli compile -b esp32:esp32:m5stack_stickc_plus Stars
+arduino-cli compile -b esp32:esp32:m5stack_stickc_plus Planetarium
 ```
 
 ## Configuration
 
-Edit [`Stars/Config.h`](Stars/Config.h) before building.
+Edit [`Planetarium/Config.h`](Planetarium/Config.h) before building.
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
@@ -170,15 +170,15 @@ cmake --build tools/simulator/build --config Release
 ```
 
 ```powershell
-.\tools\simulator\build\Release\stars_sim.exe docs/images
-.\tools\simulator\build\Release\stars_sim.exe --check
+.\tools\simulator\build\Release\planetarium_sim.exe docs/images
+.\tools\simulator\build\Release\planetarium_sim.exe --check
 ```
 
 The simulator supplies consistent acceleration and angular velocity for a scripted
 hand movement. It checks inverted mounting, gyro direction, tilt fusion, recentring,
 stationary behavior, rectangular projection, zoom, buttons, clock rollover, and
 missing-IMU handling. It exports an eight-second animation and two snapshots.
-`stars_sim.exe --bench` prints the average render time on the PC, useful to compare
+`planetarium_sim.exe --bench` prints the average render time on the PC, useful to compare
 renderer changes.
 It does not emulate ESP32 execution speed or physical sensor noise.
 See [`tools/simulator/README.md`](tools/simulator/README.md).
@@ -201,7 +201,7 @@ python tools/catalog/generate.py
 ## Project structure
 
 ```text
-Stars/                  Arduino sketch, IMU fusion, sky renderer and embedded catalog
+Planetarium/            Arduino sketch, IMU fusion, sky renderer and embedded catalog
 tools/catalog/          Pinned source data and offline catalog generator
 tools/simulator/        Desktop adapters, navigation checks and image exporters
 docs/images/            Generated GIF and PNG previews
@@ -210,7 +210,7 @@ docs/images/            Generated GIF and PNG previews
 ## License
 
 Original sketch code is licensed under [Apache-2.0](LICENSE). Catalog data retains
-its [BSD-3-Clause license](Stars/Catalog-LICENSE.txt). Desktop simulator support code
+its [BSD-3-Clause license](Planetarium/Catalog-LICENSE.txt). Desktop simulator support code
 adapted from ESP32-BrickBreaker is distributed under
 [AGPL-3.0](tools/simulator/LICENSE); its Adafruit font retains its BSD notice.
 See [NOTICE](NOTICE).

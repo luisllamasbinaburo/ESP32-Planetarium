@@ -70,7 +70,7 @@ def main():
         point = ",".join(map(str,vector(feature["geometry"]["coordinates"])))
         output.append('    {{' + point + '}, ' + json.dumps(name) + '},')
     output.extend(["};", "}", ""])
-    target = ROOT / "Stars/CatalogData.h"
+    target = ROOT / "Planetarium/CatalogData.h"
     target.write_text("\n".join(output),encoding="utf-8")
     print(f"Generated {target.name}: {len(stars)} stars, {len(edges)} segments, {len(labels)} labels")
 

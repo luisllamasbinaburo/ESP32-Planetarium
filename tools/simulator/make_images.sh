@@ -10,8 +10,8 @@ OUT="$ROOT/docs/images"
 cmake -S "$SIM" -B "$SIM/build" > /dev/null
 cmake --build "$SIM/build" --config Release > /dev/null
 
-EXE="$SIM/build/stars_sim"
-[ -f "$SIM/build/Release/stars_sim.exe" ] && EXE="$SIM/build/Release/stars_sim.exe"
+EXE="$SIM/build/planetarium_sim"
+[ -f "$SIM/build/Release/planetarium_sim.exe" ] && EXE="$SIM/build/Release/planetarium_sim.exe"
 mkdir -p "$OUT"
 "$EXE" "$OUT"
 

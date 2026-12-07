@@ -1,6 +1,6 @@
 # Desktop planetarium simulator
 
-Compiles the actual `Stars.ino`, `Orientation.cpp`, and `Sky.cpp` against a minimal
+Compiles the actual `Planetarium.ino`, `Orientation.cpp`, and `Sky.cpp` against a minimal
 Arduino/M5Unified adapter. A scripted physical rotation generates matching gravity
 and gyro vectors; those pass through the same mounted IMU filter as on the ESP32.
 
@@ -20,10 +20,10 @@ cmake --build tools/simulator/build --config Release
 ```
 
 ```powershell
-.\tools\simulator\build\Release\stars_sim.exe docs/images
+.\tools\simulator\build\Release\planetarium_sim.exe docs/images
 ```
 
-Unix-style generators use `tools/simulator/build/stars_sim`.
+Unix-style generators use `tools/simulator/build/planetarium_sim`.
 `make_images.sh` provides equivalent steps. Linux/macOS have not been checked locally.
 
 ## Outputs
@@ -43,7 +43,7 @@ so the simulator writes the frames as PNG and ImageMagick quantizes them to 128 
 ## Checks
 
 ```powershell
-.\tools\simulator\build\Release\stars_sim.exe --check
+.\tools\simulator\build\Release\planetarium_sim.exe --check
 ```
 
 Checks run before every export and return a nonzero exit code on failure. They cover
@@ -51,7 +51,7 @@ the 180-degree mounting transform, gyro sign and angular scale, matching physica
 tilt, recentering, a stationary sky, full-screen corner visibility, back-hemisphere
 clipping, zoom, held buttons, time rollover, invalid samples, and missing IMU.
 
-`stars_sim.exe --bench` renders 600 frames and prints the average render time on the PC.
+`planetarium_sim.exe --bench` renders 600 frames and prints the average render time on the PC.
 
 The simulator does not predict physical sensor noise, display transfer time,
 ESP32 frame rate, available device RAM, or real button debounce.
