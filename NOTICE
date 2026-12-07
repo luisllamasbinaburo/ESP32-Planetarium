@@ -1,0 +1,16 @@
+ESP32-Stars
+Copyright (c) 2026 Luis Llamas
+
+Original code in Stars/ and the root documentation are licensed under Apache-2.0.
+Stars/CatalogData.h and tools/catalog/source contain data derived from d3-celestial,
+Copyright (c) 2015 Olaf Frohn, under BSD-3-Clause. The full catalog license is in
+Stars/Catalog-LICENSE.txt and tools/catalog/LICENSE. See tools/catalog/README.md
+for the pinned revision and upstream scientific data credits.
+
+Desktop simulator support code derives from Luis Llamas's ESP32-BrickBreaker
+(fake Arduino/M5Unified adapters, GifWriter, shell wrapper, PNG/GIF exporters).
+The combined simulator is distributed under tools/simulator/LICENSE (AGPL-3.0).
+Original sketch code remains independently available under Apache-2.0.
+
+tools/simulator/fake/glcdfont.h incorporates the classic Adafruit GFX font,
+Copyright (c) 2012 Adafruit Industries, under the BSD terms preserved in that file.
