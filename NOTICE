@@ -8,7 +8,7 @@ Stars/Catalog-LICENSE.txt and tools/catalog/LICENSE. See tools/catalog/README.md
 for the pinned revision and upstream scientific data credits.
 
 Desktop simulator support code derives from Luis Llamas's ESP32-BrickBreaker
-(fake Arduino/M5Unified adapters, GifWriter, shell wrapper, PNG/GIF exporters).
+(fake Arduino/M5Unified adapters, shell wrapper, PNG exporter).
 The combined simulator is distributed under tools/simulator/LICENSE (AGPL-3.0).
 Original sketch code remains independently available under Apache-2.0.
 

@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <stdexcept>
 #include <limits>
+#include <chrono>
 
 using namespace SkyMath;
 
@@ -111,6 +112,20 @@ int main(int argc, char** argv) {
     try {
         CheckNavigation();
         if (argc>1 && std::string(argv[1])=="--check") return 0;
+        if (argc>1 && std::string(argv[1])=="--bench") {
+            // PC render time only: useful to compare renderer changes, not ESP32 speed.
+            Reset();
+            for (int i=0;i<25;++i) Tick();
+            const auto start=std::chrono::steady_clock::now();
+            const int count=600;
+            for (int i=0;i<count;++i) {
+                const float angle=i*0.01f;
+                sky.render(frame,{std::cos(angle/2),0.3f*std::sin(angle/2),std::sin(angle/2),0},true,true);
+            }
+            const std::chrono::duration<double,std::micro> elapsed=std::chrono::steady_clock::now()-start;
+            printf("Average render time on this PC: %.1f us\n",elapsed.count()/count);
+            return 0;
+        }
         const std::string output=argc>1 ? argv[1] : "docs/images";
         std::filesystem::create_directories(output);
         Reset();
@@ -126,10 +141,10 @@ int main(int argc, char** argv) {
                 ApplyMotion(physical,gyro,0.01f);
                 Tick(10);
             }
-            frames.push_back(ComposeFrame());
+            if (i % 2 == 0) frames.push_back(ComposeFrame());   // 12.5 fps keeps the GIF small
         }
-        Require(frames.front()!=frames[90],"IMU demo did not change the view");
-        WriteGif(output+"/demo.gif",frames,4);
+        Require(frames.front()!=frames[45],"IMU demo did not change the view");
+        Require(WriteGif(output+"/demo.gif",frames,8),"GIF export failed (is ImageMagick installed?)");
         M5.BtnA.pending=true; Tick(); M5.BtnA.pending=false;
         M5.BtnB.pending=true; Tick();
         WritePng(output+"/detail.png",ComposeFrame(),IMG_W,IMG_H);

@@ -9,6 +9,8 @@ Sky sky;
 M5Canvas frame(&M5.Display);
 uint32_t lastFrame = 0;
 uint32_t lastImu = 0;
+uint32_t renderMicros = 0;
+unsigned renderedFrames = 0;
 bool displayReady = false;
 bool imuAvailable = false;
 
@@ -20,6 +22,7 @@ void setup() {
     imuAvailable = M5.Imu.isEnabled();
     frame.setColorDepth(16);
     displayReady = frame.createSprite(M5.Display.width(), M5.Display.height()) != nullptr;
+    if (displayReady) sky.begin(frame.width(), frame.height());
     if (!displayReady) {
         M5.Display.fillScreen(0);
         M5.Display.setTextColor(0xffff);
@@ -49,6 +52,15 @@ void loop() {
         return;
     }
     lastFrame = now;
+    const uint32_t start = micros();
     sky.render(frame,orientation.relative(),orientation.ready(),imuAvailable);
     frame.pushSprite(0, 0);
+    if (Settings::REPORT_FRAME_TIME) {
+        renderMicros += micros() - start;
+        if (++renderedFrames == 60) {
+            Serial.printf("render + push: %.1f ms\n", renderMicros/60000.0f);
+            renderMicros = 0;
+            renderedFrames = 0;
+        }
+    }
 }

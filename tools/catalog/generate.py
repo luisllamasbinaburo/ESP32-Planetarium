@@ -39,7 +39,8 @@ def main():
     for feature in sorted(stars, key=lambda f: -float(f["properties"]["mag"])):
         prop = feature["properties"]
         bv = float(prop["bv"]) if str(prop.get("bv", "")).strip() else 0.3
-        tone = 2 if bv > 0.8 else (1 if bv > 0.1 else 0)
+        # Six color classes by B-V index: blue, blue-white, white, yellow, orange, red.
+        tone = sum(bv > limit for limit in (-0.05, 0.2, 0.5, 0.85, 1.35))
         output.append(row((*vector(feature["geometry"]["coordinates"]), round(float(prop["mag"])*10), tone)))
     vertices = []
     lookup = {}

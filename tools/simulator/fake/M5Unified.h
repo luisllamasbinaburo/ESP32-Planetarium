@@ -25,11 +25,15 @@ public:
 
 	void drawPixel(int32_t x, int32_t y, uint16_t c)
 	{
-		if (x >= 0 && y >= 0 && x < _w && y < _h) px[y * _w + x] = c;
+		if (x >= 0 && y >= 0 && x < _w && y < _h) px[y * _w + x] = _swapped ? Swap(c) : c;
 	}
-	uint16_t readPixel(int32_t x, int32_t y) const { return (x >= 0 && y >= 0 && x < _w && y < _h) ? px[y * _w + x] : 0; }
+	uint16_t readPixel(int32_t x, int32_t y) const
+	{
+		if (x < 0 || y < 0 || x >= _w || y >= _h) return 0;
+		return _swapped ? Swap(px[y * _w + x]) : px[y * _w + x];
+	}
 
-	void fillScreen(uint16_t c) { std::fill(px.begin(), px.end(), c); }
+	void fillScreen(uint16_t c) { std::fill(px.begin(), px.end(), _swapped ? Swap(c) : c); }
 	void fillRect(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)
 	{
 		for (int32_t j = y; j < y + h; j++)
@@ -111,6 +115,9 @@ protected:
 	int _textSize = 1;
 	uint16_t _textColor = 0xFFFF;
 	textdatum_t _datum = textdatum_t::top_left;
+	bool _swapped = false;   // M5GFX 16-bit sprites keep big-endian RGB565 in RAM
+
+	static uint16_t Swap(uint16_t c) { return uint16_t(c << 8 | c >> 8); }
 
 	void Resize(int32_t w, int32_t h) { _w = w; _h = h; px.assign(size_t(w) * h, 0); }
 };
@@ -129,11 +136,12 @@ public:
 	explicit M5Canvas(SimDisplay* parent) : _parent(parent) {}
 	void setColorDepth(int) {}
 	void setPsram(bool) {}
-	void* createSprite(int32_t w, int32_t h) { Resize(w, h); return px.data(); }
+	void* createSprite(int32_t w, int32_t h) { _swapped = true; Resize(w, h); return px.data(); }
+	void* getBuffer() { return px.data(); }
 	void pushSprite(int32_t x, int32_t y)
 	{
 		for (int32_t j = 0; j < _h; j++)
-			for (int32_t i = 0; i < _w; i++) _parent->drawPixel(x + i, y + j, px[j * _w + i]);
+			for (int32_t i = 0; i < _w; i++) _parent->drawPixel(x + i, y + j, readPixel(i, j));
 	}
 
 private:

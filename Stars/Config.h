@@ -15,5 +15,10 @@ constexpr float HOME_RA_DEGREES = 83.8f;
 constexpr float HOME_DEC_DEGREES = 2.0f;
 constexpr float WIDE_FOV_DEGREES = 110.0f;
 constexpr float DETAIL_FOV_DEGREES = 65.0f;
-constexpr float LIMITING_MAGNITUDE = 5.7f;
+constexpr float LIMITING_MAGNITUDE = 6.0f;
+// Decoration: faint background dust stars and colored nebula clouds (not real data).
+constexpr unsigned DUST_STARS = 3600;
+constexpr int NEBULA_CLOUDS = 28;
+// Print the average render time to Serial every 60 frames.
+constexpr bool REPORT_FRAME_TIME = false;
 }

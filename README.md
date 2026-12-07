@@ -11,9 +11,10 @@ An immersive, motion-controlled pocket planetarium for the M5StickC Plus.
 ![Arduino](https://img.shields.io/badge/framework-Arduino-00979D)
 ![License](https://img.shields.io/badge/sketch-Apache--2.0-green)
 
-Explore the starry sky by turning the device in your hands. Real stars and blue
-constellation figures fill the entire display, with subtle stellar halos, a faint
-illustrative Milky Way glow, and a few unobtrusive constellation names.
+Explore the starry sky by turning the device in your hands. Thousands of real stars,
+tinted by their temperature, sit over a dithered violet and blue nebula, and glowing
+neon constellation figures connect them. A few unobtrusive constellation names help
+you find your way.
 
 The IMU reference is rotated **180 degrees around X**. Hold the screen in a
 comfortable downward-looking pose, keep still briefly, and start exploring.
@@ -23,6 +24,9 @@ Press A whenever you want that pose to become the center again.
 
 - Full-screen stereographic sky projection, including the screen corners.
 - An embedded catalog of 5,044 stars, with J2000 positions, magnitudes, and color indices.
+- Six star colors from the B-V index, with soft additive halos and a cross sparkle on the brightest stars.
+- Anti-aliased glowing constellation lines and highlighted figure stars.
+- A dithered nebula background with a Milky Way band, attached to the sky, plus faint decorative star dust.
 - 743 line segments depicting the 88 constellations; Serpens has two source entries.
 - Gyroscope navigation with accelerometer correction and startup gyro bias calibration.
 - Wide and detail views, with no permanent title, button legend, or instrument panel.
@@ -59,9 +63,29 @@ Samples delayed by more than 100 ms are discarded to avoid integrating an invent
 
 A rectangular stereographic projection maps the visible stars onto the whole display.
 Constellation segments are subdivided along their spherical arcs before clipping.
-Brighter stars draw last and receive a small halo; up to three nearby constellation
-names are placed with overlap rejection. The faint background band is a stylized
-visual effect, not a photometric Milky Way survey.
+
+### Rendering
+
+Each frame is painted straight into the RGB565 sprite buffer in four passes:
+
+1. **Nebula.** The background is sampled only every 8 pixels (about 600 samples):
+   a Milky Way band around the galactic plane plus 28 soft colored clouds, mostly
+   along that plane. Clouds that cannot reach the screen are skipped. The samples are
+   interpolated bilinearly with integer steps and ordered (Bayer) dithering, which
+   hides the banding of 16-bit color in dark gradients.
+2. **Constellations.** Lines use an anti-aliased algorithm that spreads each step over
+   four pixels with a glow profile. All drawing is additive, so overlapping glows
+   brighten naturally.
+3. **Stars.** One rotation matrix per frame projects every star; stars behind the
+   viewer are rejected after three products. Faint stars are single pixels, brighter
+   ones get a precomputed halo kernel whose size grows with magnitude, and the core is
+   capped so bright stars keep their color.
+4. **Labels.** Up to three nearby constellation names are placed with overlap rejection.
+
+The nebula, the Milky Way band and the 3,600 dust stars are a stylized decoration,
+not photometric data. They are generated from a fixed seed, so the sky looks the same
+on every boot. On the desktop the renderer is about 2.5 times faster than the first
+prototype, which drew a plain background with per-block `fillRect` calls.
 
 <p align="center">
   <img src="docs/images/sky.png" alt="Wide full-screen star atlas centered around Orion" width="270">
@@ -115,17 +139,22 @@ Edit [`Stars/Config.h`](Stars/Config.h) before building.
 | `HOME_DEC_DEGREES` | `2.0f` | Declination of the recentered home view |
 | `WIDE_FOV_DEGREES` | `110.0f` | Vertical field of view in wide mode |
 | `DETAIL_FOV_DEGREES` | `65.0f` | Vertical field of view in detail mode |
-| `LIMITING_MAGNITUDE` | `5.7f` | Faintest displayed stars within the embedded catalog |
+| `LIMITING_MAGNITUDE` | `6.0f` | Faintest displayed stars within the embedded catalog |
+| `DUST_STARS` | `3600` | Faint decorative background stars, denser along the Milky Way |
+| `NEBULA_CLOUDS` | `28` | Soft colored clouds painted under the stars |
+| `REPORT_FRAME_TIME` | `false` | Print the average render and transfer time to Serial |
 
-The catalog includes stars down to magnitude 6; the default rendering threshold is
-5.7. Larger fields of view and more visible stars increase rendering work. Keep both
+The catalog includes stars down to magnitude 6, all shown by default. Larger fields
+of view and more visible stars increase rendering work. Set `REPORT_FRAME_TIME` to
+`true` to measure the frame time on your device at 115200 baud. The dust stars use
+3,600 x 8 bytes of RAM. Keep both
 fields of view below 150 degrees. The 135 x 240 RGB565 canvas requires 64,800 bytes.
 If allocation fails, the sketch displays a memory error.
 
 ## Simulator
 
 Requires CMake and a C++17 compiler. Windows verification uses Visual Studio 2022
-with its C++ desktop workload. ImageMagick optionally compresses the exported images.
+with its C++ desktop workload. ImageMagick (`magick`) builds and compresses the GIF.
 
 From PowerShell at the repository root:
 
@@ -149,6 +178,8 @@ The simulator supplies consistent acceleration and angular velocity for a script
 hand movement. It checks inverted mounting, gyro direction, tilt fusion, recentring,
 stationary behavior, rectangular projection, zoom, buttons, clock rollover, and
 missing-IMU handling. It exports an eight-second animation and two snapshots.
+`stars_sim.exe --bench` prints the average render time on the PC, useful to compare
+renderer changes.
 It does not emulate ESP32 execution speed or physical sensor noise.
 See [`tools/simulator/README.md`](tools/simulator/README.md).
 

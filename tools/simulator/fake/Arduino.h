@@ -21,3 +21,10 @@ inline uint32_t esp_random() { return 1234; }
 inline void randomSeed(uint32_t seed) { g_simRng.seed(seed); }
 inline long random(long max) { return max <= 0 ? 0 : (long)(g_simRng() % (uint32_t)max); }
 inline long random(long min, long max) { return min + random(max - min); }
+
+struct SimSerial
+{
+	void begin(unsigned long) {}
+	template <typename... Args> void printf(const char*, Args...) {}
+};
+inline SimSerial Serial;

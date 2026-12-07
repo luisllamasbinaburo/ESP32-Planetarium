@@ -1,7 +1,8 @@
 // Simulator export helpers adapted from ESP32-BrickBreaker (AGPL-3.0).
 #pragma once
 #include "M5Unified.h"
-#include "GifWriter.h"
+#include <cstdlib>
+#include <filesystem>
 #include <map>
 #include <string>
 #include <vector>
@@ -35,16 +36,16 @@ static uint32_t Crc32(const uint8_t* data, size_t len, uint32_t crc = 0)
 	return ~crc;
 }
 
-static void WritePng(const std::string& path, const std::vector<uint32_t>& img, int imgW, int imgH)
+static void WritePng(const std::string& path, const std::vector<uint32_t>& img, int imgW, int imgH, int scale = SCALE)
 {
-	const int w = imgW * SCALE, h = imgH * SCALE;
+	const int w = imgW * scale, h = imgH * scale;
 	std::vector<uint8_t> raw;
 	for (int y = 0; y < h; y++)
 	{
 		raw.push_back(0);   // filter: none
 		for (int x = 0; x < w; x++)
 		{
-			uint32_t c = img[size_t(y / SCALE) * imgW + x / SCALE];
+			uint32_t c = img[size_t(y / scale) * imgW + x / scale];
 			bool clear = c == TRANSPARENT_KEY;
 			raw.push_back(clear ? 0 : (c >> 16) & 255);
 			raw.push_back(clear ? 0 : (c >> 8) & 255);
@@ -84,29 +85,27 @@ static void WritePng(const std::string& path, const std::vector<uint32_t>& img, 
 	chunk("IDAT", z);
 	chunk("IEND", {});
 	fclose(f);
-	printf("Wrote %s\n", path.c_str());
+	if (scale == SCALE) printf("Wrote %s\n", path.c_str());
 }
 
 // ---------------------------------------------------------------- GIF
 
-static void WriteGif(const std::string& path, const std::vector<std::vector<uint32_t>>& frames, int delayCs)
+// The dithered nebula has thousands of colors, so ImageMagick quantizes the GIF.
+static bool WriteGif(const std::string& path, const std::vector<std::vector<uint32_t>>& frames, int delayCs)
 {
-	std::map<uint32_t, int> index = { { TRANSPARENT_KEY, 0 } };
-	std::vector<uint32_t> palette = { 0 };
-	for (auto& f : frames)
-		for (uint32_t c : f)
-			if (index.emplace(c, (int)palette.size()).second) palette.push_back(c);
-	if (palette.size() > 256) { printf("Too many colours for a GIF: %zu\n", palette.size()); return; }
-
-	GifWriter gif;
-	if (!gif.Open(path.c_str(), IMG_W, IMG_H, SCALE, palette)) { printf("Cannot write %s\n", path.c_str()); return; }
-	gif.SetTransparent(0);
-	std::vector<uint8_t> idx(IMG_W * IMG_H);
-	for (auto& f : frames)
+	const std::filesystem::path folder = std::filesystem::path(path).parent_path() / "gif_frames";
+	std::filesystem::create_directories(folder);
+	char name[32];
+	for (size_t i = 0; i < frames.size(); i++)
 	{
-		for (size_t i = 0; i < f.size(); i++) idx[i] = (uint8_t)index[f[i]];
-		gif.AddFrame(idx, delayCs);
+		snprintf(name, sizeof(name), "%04zu.png", i);
+		WritePng((folder / name).string(), frames[i], IMG_W, IMG_H, 1);
 	}
-	gif.Close();
-	printf("Wrote %s (%zu frames, %zu colours)\n", path.c_str(), frames.size(), palette.size());
+	const std::string command = "magick -delay " + std::to_string(delayCs) + " -loop 0 \"" +
+		(folder / "*.png").string() + "\" -filter point -resize 200% -dither None -colors 128 -fuzz 3% "
+		"-layers OptimizeTransparency \"" + path + "\"";
+	const bool ok = std::system(command.c_str()) == 0;
+	std::filesystem::remove_all(folder);
+	if (ok) printf("Wrote %s (%zu frames)\n", path.c_str(), frames.size());
+	return ok;
 }

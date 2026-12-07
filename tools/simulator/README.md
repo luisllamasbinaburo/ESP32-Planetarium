@@ -6,7 +6,7 @@ and gyro vectors; those pass through the same mounted IMU filter as on the ESP32
 
 ## Build and export
 
-From the repository root, with CMake, a C++17 compiler, and optionally ImageMagick:
+From the repository root, with CMake, a C++17 compiler, and ImageMagick (`magick`):
 
 ```powershell
 .\tools\simulator\make_images.ps1
@@ -36,8 +36,9 @@ Unix-style generators use `tools/simulator/build/stars_sim`.
 
 Exports contain only the full display, at 2x nearest-neighbor scaling (270 x 480).
 There is no circular mask, border, or illustrated device enclosure.
-The GIF contains 200 frames at 25 fps. ImageMagick optimizes the GIF and compresses
-PNG exports. The optional output directory is created automatically.
+The GIF contains 100 frames at 12.5 fps. The dithered nebula has thousands of colors,
+so the simulator writes the frames as PNG and ImageMagick quantizes them to 128 colors.
+`make_images` also compresses the PNG exports. The optional output directory is created automatically.
 
 ## Checks
 
@@ -50,12 +51,14 @@ the 180-degree mounting transform, gyro sign and angular scale, matching physica
 tilt, recentering, a stationary sky, full-screen corner visibility, back-hemisphere
 clipping, zoom, held buttons, time rollover, invalid samples, and missing IMU.
 
+`stars_sim.exe --bench` renders 600 frames and prints the average render time on the PC.
+
 The simulator does not predict physical sensor noise, display transfer time,
 ESP32 frame rate, available device RAM, or real button debounce.
 
 ## Attribution
 
-The fake Arduino/M5Unified adapters, GifWriter, shell wrapper, and PNG/GIF export
+The fake Arduino/M5Unified adapters, shell wrapper, and PNG export
 helpers derive from Luis Llamas's ESP32-BrickBreaker simulator. The combined simulator
 is distributed under [AGPL-3.0](LICENSE). `fake/glcdfont.h` preserves the Adafruit
 BSD font notice. The independently usable original sketch code is Apache-2.0;
